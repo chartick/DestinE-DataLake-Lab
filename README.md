@@ -293,7 +293,7 @@ python generate_item_metadata.py
 
 `stac_hda_hydromet.py` takes the item metadata from the files themselves:
 
-- **csv header**: `Model/Source`, `Experiment`, `Activity`, `Generation` and the period (`Description: ... from 2015_01_03_T05_00 to 2049_12_30_T01_00`). Other header entries (e.g. `HydroMet`, `Dataset`, `Levtype`) become item properties.
+- **csv header**: `Model/Source`, `Experiment`, `Activity`, `Generation` and the period (`Description: ... from 2015_01_03_T05_00 to 2049_12_30_T01_00`). Other header entries (e.g. `HydroMet`, `Dataset`, `Levtype`) can optionally be added as item properties with `extra_item_properties` in `catalog_config.yaml` (off by default).
 - **NetCDF**: the resolution (a `resolution` global attribute, otherwise the grid spacing: 0.05° → `5km`, 0.1° → `10km`). Global attributes with the same names as the csv header are used as well.
 - **catalog_config.yaml**: collection metadata (title, description, providers, keywords, ...) and fallbacks for values a file does not provide (e.g. `realization`).
 
