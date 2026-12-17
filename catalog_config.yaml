@@ -25,6 +25,14 @@ resolution: 5km
 # to collection_config.json for generate_item_metadata.py.
 additional_property_keys: ["model", "experiment", "generation", "realization", "activity", "resolution"]
 
+# Extra item properties taken from the csv header / NetCDF attributes, in
+# addition to the ones in additional_property_keys (written to the
+# "properties" of item_config.json):
+#   false (default): none
+#   true: all of them (e.g. dataset, levtype, hydromet_version)
+#   a list, e.g. ["dataset", "levtype", "hydromet_version"]: only these
+extra_item_properties: false
+
 license: "CC-BY-4.0"
 
 keywords: ["NetCDF", "Climate", "Precipitation", "Extreme events"]

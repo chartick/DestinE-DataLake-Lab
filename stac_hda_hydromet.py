@@ -533,6 +533,20 @@ def create_stac_collection(output_path, spatial_extent, temporal_extent,
 # Main
 # ---------------------------------------------------------------------------
 
+def get_extra_property_keys(config):
+    """Which extra item properties to write, from ``extra_item_properties``
+    in the catalog config: false/absent -> none ([]), true -> all found in
+    the files (None), a list -> those keys (e.g. [dataset, levtype])."""
+    setting = config.get("extra_item_properties", False)
+    if setting is None or setting is False:
+        return []
+    if setting is True:
+        return None
+    if isinstance(setting, str):
+        setting = [setting]
+    return [normalise_key(k) for k in setting]
+
+
 def find_files(input_dir):
     """Data files (*.nc, *.csv) in the sub folders of ``input_dir`` and
     documentation files directly in ``input_dir``."""
@@ -581,6 +595,7 @@ def main():
     property_keys = config.get("additional_property_keys",
                                DEFAULT_PROPERTY_KEYS)
     identity_keys = [k for k in property_keys if k != "resolution"]
+    extra_keys = get_extra_property_keys(config)
     defaults = {k: config[k] for k in property_keys if k in config}
 
     input_dir = os.path.normpath(args.input)
@@ -609,11 +624,17 @@ def main():
                                 property_keys)
         bbox = union_bbox([f.bbox for f in group.files])
 
-        # Other metadata the files agree on (e.g. dataset, levtype,
-        # hydromet_version) becomes an item property.
-        extra_keys = sorted({k for f in group.files for k in f.metadata}
-                            - set(property_keys) - FILE_ONLY_KEYS)
-        extra_properties = merge_metadata(group.files, extra_keys)
+        # Optionally, other metadata the files agree on (e.g. dataset,
+        # levtype, hydromet_version) becomes an item property.
+        available = ({k for f in group.files for k in f.metadata}
+                     - set(property_keys) - FILE_ONLY_KEYS)
+        if extra_keys is None:
+            extra_keys_item = sorted(available)
+        else:
+            extra_keys_item = [k for k in extra_keys if k in available]
+            for key in sorted(set(extra_keys) - available):
+                logger.warning("Item %s: no '%s' in its files.", name, key)
+        extra_properties = merge_metadata(group.files, extra_keys_item)
 
         logger.info("Item %s: %s", name,
                     [os.path.basename(f.path) for f in group.files])
